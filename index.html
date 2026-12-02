@@ -255,23 +255,28 @@
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            font-size: 2em;
+            font-size: 1.15em;
             text-align: center;
-            display: none; 
-            z-index: 20; 
+            display: none;
+            z-index: 20;
+            padding: 12px;
+            box-sizing: border-box;
+            overflow-y: auto;
+            gap: 6px;
         }
-        
-        #game-over-screen h2 { color: #e74c3c; text-shadow: 0 0 10px #e74c3c; margin-bottom: 10px;}
-        #pause-screen h2 { color: #f1c40f; text-shadow: 0 0 10px #f1c40f; }
+
+        #game-over-screen h2 { color: #e74c3c; text-shadow: 0 0 10px #e74c3c; margin: 0 0 4px; font-size: clamp(1.5em, 7vw, 1.9em); line-height: 1.15; }
+        #pause-screen h2 { color: #f1c40f; text-shadow: 0 0 10px #f1c40f; margin: 0 0 4px; font-size: clamp(1.5em, 7vw, 1.9em); line-height: 1.15; }
+        #game-over-screen p, #pause-screen p { margin: 4px 0; font-size: 1em; line-height: 1.3; }
 
         #game-over-screen button, #pause-screen button {
             background-color: #27ae60;
             color: white;
             border: none;
-            padding: 15px 40px;
-            font-size: 0.6em;
+            padding: 12px 30px;
+            font-size: 0.9em;
             cursor: pointer;
-            margin-top: 15px;
+            margin-top: 10px;
             border-radius: 50px;
             transition: background-color 0.3s ease, transform 0.2s;
             font-family: sans-serif; 
@@ -546,7 +551,12 @@
         }
         
         let SFX_EAT = null, SFX_UFO = null;
-        try { SFX_EAT = new Audio('audio/effects/comer.mp3'); SFX_UFO = new Audio('audio/effects/ovni.mp3'); } catch (e) {}
+        try {
+            SFX_EAT = new Audio('audio/effects/comer.mp3');
+            SFX_UFO = new Audio('audio/effects/ovni.mp3');
+            SFX_EAT.preload = 'auto'; SFX_UFO.preload = 'auto';
+            SFX_EAT.load(); SFX_UFO.load();
+        } catch (e) {}
         function playSound(type) {
             if (!gameSettings.sound) return;
             const sfx = type === 'ufo' ? SFX_UFO : SFX_EAT;
@@ -644,6 +654,8 @@
 
         function startGame() {
             if (!spritesLoaded) { alert('Cargando...'); return; }
+            if (SFX_EAT) SFX_EAT.load();
+            if (SFX_UFO) SFX_UFO.load();
             playMusic();
             if (!gameSettings.music) pauseMusic();
             showMenu(GAME_CONTAINER);
