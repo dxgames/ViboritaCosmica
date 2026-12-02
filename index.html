@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>🐍VIBORITA COSMICA🚀</title>
+    <title>🐍COSMIC SNAKE🚀</title>
     
     <link rel="apple-touch-icon" href="images/ui/icono.jpg">
     <link rel="icon" href="images/ui/icono.jpg">
 
-    <meta property="og:title" content="🐍 VIBORITA CÓSMICA 🚀">
-    <meta property="og:description" content="¿Crees que puedes sobrevivir al vacío del espacio? Guía a la viborita en esta odisea retro, devora manzanas cósmicas y salta entre mundos antes de que un alien decida que eres su cena.">
+    <meta property="og:title" content="🐍 COSMIC SNAKE 🚀">
+    <meta property="og:description" content="Think you can survive the void of space? Guide the snake on this retro odyssey, devour cosmic apples and hop between worlds before an alien decides you are its dinner.">
     <meta property="og:image" content="images/ui/portada.jpg">
     <meta property="og:url" content="https://dxgames.com"> <meta name="twitter:card" content="summary_large_image">
 
@@ -68,18 +68,27 @@
             text-align: center;
             z-index: 100;
         }
-        #loading-spinner {
-            border: 4px solid rgba(127, 255, 212, 0.2);
-            border-top: 4px solid #7fffd4;
-            border-radius: 50%;
-            width: 40px;
-            height: 40px;
-            animation: spin 1s linear infinite;
+        #loading-bar-container {
+            width: 260px;
+            max-width: 80vw;
+            height: 16px;
+            background: rgba(127, 255, 212, 0.15);
+            border: 1px solid #7fffd4;
+            border-radius: 8px;
+            overflow: hidden;
             margin-top: 20px;
         }
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
+        #loading-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: #7fffd4;
+            border-radius: 8px;
+            transition: width 0.2s;
+        }
+        #loading-percent {
+            font-size: 0.8em;
+            margin-top: 10px;
+            color: #7fffd4;
         }
         
         h1 {
@@ -112,7 +121,7 @@
             z-index: 10;
         }
 
-        /* Estilo de botones de Menú */
+        /* Menu button style */
         .menu-button {
             background-color: #3498db;
             color: white;
@@ -235,7 +244,7 @@
             color: #000;
         }
 
-        /* Pantalla de Pausa/Game Over */
+        /* Pause/Game Over Screen */
         #pause-screen, #game-over-screen {
             position: absolute;
             top: 0;
@@ -323,67 +332,69 @@
     <canvas id="bodyStarCanvas"></canvas> 
     
     <div id="loading-screen">
-        <h1>Cargando Recursos Cósmicos...</h1>
-        <div id="loading-spinner"></div>
+        <h1 id="loading-title">Loading Cosmic Resources...</h1>
+        <div id="loading-bar-container"><div id="loading-bar-fill"></div></div>
+        <p id="loading-percent">0%</p>
     </div>
     
     <div id="main-wrapper">
         
-        <h1>🐍VIBORITA COSMICA🚀</h1>
+        <h1>🐍COSMIC SNAKE🚀</h1>
 
         <audio id="backgroundMusic" loop>
             <source src="audio/music/underclocked.mp3" type="audio/mp3">
-            Tu navegador no soporta el elemento de audio.
+            Your browser does not support the audio element.
         </audio>
 
         <div id="main-menu">
-            <button id="mainPlayButton" class="menu-button">🚀 Jugar</button> 
-            <button id="mainSettingsButton" class="menu-button">⚙️ Ajustes</button>
-            <button id="mainHowToPlayButton" class="menu-button">❓ ¿Cómo se Juega?</button>
-            <button id="mainAboutButton" class="menu-button">ℹ️ Acerca del Juego</button>
+            <button id="mainPlayButton" class="menu-button">🚀 Play</button> 
+            <button id="mainSettingsButton" class="menu-button">⚙️ Settings</button>
+            <button id="mainHowToPlayButton" class="menu-button">❓ How to Play?</button>
+            <button id="mainAboutButton" class="menu-button">ℹ️ About the Game</button>
         </div>
 
         <div id="mode-select-menu">
-            <h2>Selecciona Modo</h2>
+            <h2 id="mode-select-title">Select Mode</h2>
             <button id="arcadeModeButton" class="menu-button">🎮 Arcade</button>
-            <button class="menu-button unavailable">☠️ Supervivencia (Pronto)</button>
-            <button class="menu-button back-button" data-target="main-menu">↩️ Volver</button>
+            <button id="survivalButton" class="menu-button unavailable">☠️ Survival (Soon)</button>
+            <button class="menu-button back-button" data-target="main-menu">↩️ Back</button>
         </div>
         
         <div id="difficulty-select-menu">
-            <h2>Dificultad</h2>
+            <h2 id="difficulty-title">Difficulty</h2>
             <div id="difficulty-buttons-container" style="width: 100%;"></div>
-            <button class="menu-button back-button" data-target="mode-select-menu">↩️ Volver</button>
+            <button class="menu-button back-button" data-target="mode-select-menu">↩️ Back</button>
         </div>
 
         <div id="settings-menu">
-            <h2>Ajustes</h2>
-            <button id="toggleMusicButton" class="menu-button">🎵 Música: ON</button>
-            <button id="toggleSoundButton" class="menu-button">🔊 Sonido: ON</button>
-            <button class="menu-button back-button" data-target="main-menu">↩️ Volver</button>
+            <h2 id="settings-title">Settings</h2>
+            <button id="toggleMusicButton" class="menu-button">🎵 Music: ON</button>
+            <button id="toggleSoundButton" class="menu-button">🔊 Sound: ON</button>
+            <button id="toggleLanguageButton" class="menu-button">🌐 Language: English</button>
+            <button class="menu-button back-button" data-target="main-menu">↩️ Back</button>
         </div>
 
         <div id="how-to-play-menu">
-            <h2>¿Cómo se Juega?</h2>
+            <h2 id="how-to-play-title">How to Play?</h2>
             <div class="menu-content">
-                <p><strong>Objetivo:</strong> Guía a la víborita a través del cosmos. Come para crecer y ganar puntos.</p>
+                <p id="htp-objective"><strong>Objective:</strong> Guide the snake through the cosmos. Eat to grow and score points.</p>
                 <ul>
-                    <li><strong>Manzana Cosmica:</strong> Te da puntos y te hace crecer.</li>
-                    <li><strong>OVNI:</strong> Aparece ocasionalmente. ¡Al comerlo te teletransporta a un nuevo mundo! (Cambia el escenario).</li>
-                    <li><strong>Aliens:</strong> Evita chocar con ellos.</li>
+                    <li id="htp-apple"><strong>Cosmic Apple:</strong> Gives you points and makes you grow.</li>
+                    <li id="htp-ufo"><strong>UFO:</strong> Appears occasionally. Eating it teleports you to a new world! (Changes the scenery).</li>
+                    <li id="htp-aliens"><strong>Aliens:</strong> Avoid crashing into them.</li>
                 </ul>
-                <p><strong>Controles:</strong> Usa las flechas del teclado o desliza el dedo en la pantalla (móvil).</p>
+                <p id="htp-controls"><strong>Controls:</strong> Use the arrow keys or swipe on the screen (mobile).</p>
             </div>
-            <button class="menu-button back-button" data-target="main-menu">↩️ Volver</button>
+            <button class="menu-button back-button" data-target="main-menu">↩️ Back</button>
         </div>
 
         <div id="about-menu">
-            <h2>Acerca del Juego</h2>
+            <h2 id="about-title">About the Game</h2>
             <div class="menu-content" style="text-align: center;">
-                <p><strong>Creado por DX Games</strong></p>
-                <p>Versión: v1.0.0</p>
+                <p><strong id="about-created">Created by DX Games</strong></p>
+                <p id="about-version">Version: v1.0.0</p>
                 
-                <h3 style="margin-top: 20px; color: #7fffd4;">¡SÍGUENOS!</h3>
+                <h3 id="about-follow" style="margin-top: 20px; color: #7fffd4;">FOLLOW US!</h3>
                 
                 <div class="social-container">
                     <a href="https://www.facebook.com/profile.php?id=61584974510654" target="_blank" class="social-icon-link" title="Facebook" style="background:#1877F2;">
@@ -395,37 +406,37 @@
                     </a>
                 </div>
                 
-                <p style="font-size: 0.8em; margin-top: 15px; color: #aaa;">Gracias por jugar esta aventura cósmica.</p>
+                <p id="about-thanks" style="font-size: 0.8em; margin-top: 15px; color: #aaa;">Thanks for playing this cosmic adventure.</p>
             </div>
-            <button class="menu-button back-button" data-target="main-menu">↩️ Volver</button>
+            <button class="menu-button back-button" data-target="main-menu">↩️ Back</button>
         </div>
 
         <div id="game-controls">
             <div id="score-board">
-                Pts: <span id="current-score">0</span> | Nvl: <span id="current-level">1</span>
-                <span id="record-display">| Récord: 0</span> 
+                <span id="score-label">Pts:</span> <span id="current-score">0</span> | <span id="level-label">Lvl:</span> <span id="current-level">1</span>
+                <span id="record-display">| Record: 0</span> 
             </div>
-            <button id="pauseButton">⏸️ Pausa</button> 
+            <button id="pauseButton">⏸️ Pause</button> 
         </div>
 
         <div id="game-container">
             <canvas id="gameCanvas" width="600" height="600"></canvas>
             
             <div id="pause-screen">
-                <h2>PAUSA</h2>
-                <p>Juego Detenido</p>
-                <button id="resumeButton">▶️ Reanudar</button>
-                <button id="pauseToMenuButton" class="home-button">🏠 Menú Principal</button>
+                <h2 id="pause-title">PAUSE</h2>
+                <p id="pause-text">Game Paused</p>
+                <button id="resumeButton">▶️ Resume</button>
+                <button id="pauseToMenuButton" class="home-button">🏠 Main Menu</button>
             </div>
             
             <div id="game-over-screen">
-                <h2>¡EXPLOSIÓN CÓSMICA!</h2>
-                <p id="new-record-badge" style="display:none; color:#f1c40f; font-weight:bold; text-shadow: 0 0 10px #f1c40f;">🎉 ¡NUEVO RÉCORD! 🎉</p>
-                <p>Dificultad: <span id="final-difficulty" style="color: #00ffff;"></span></p>
-                <p>Puntuación: <span id="final-score" style="color: #f1c40f; font-size: 1.5em;">0</span></p>
-                <p>Nivel: <span id="final-level">1</span></p>
-                <button id="restartButton">🔄 Reiniciar Misión</button>
-                <button id="gameOverToMenuButton" class="home-button">🏠 Menú Principal</button>
+                <h2 id="game-over-title">COSMIC EXPLOSION!</h2>
+                <p id="new-record-badge" style="display:none; color:#f1c40f; font-weight:bold; text-shadow: 0 0 10px #f1c40f;">🎉 NEW RECORD! 🎉</p>
+                <p><span id="final-difficulty-label">Difficulty:</span> <span id="final-difficulty" style="color: #00ffff;"></span></p>
+                <p><span id="final-score-label">Score:</span> <span id="final-score" style="color: #f1c40f; font-size: 1.5em;">0</span></p>
+                <p><span id="final-level-label">Level:</span> <span id="final-level">1</span></p>
+                <button id="restartButton">🔄 Restart Mission</button>
+                <button id="gameOverToMenuButton" class="home-button">🏠 Main Menu</button>
             </div>
         </div>
 
@@ -484,7 +495,7 @@
         const PAUSE_TO_MENU_BUTTON = document.getElementById('pauseToMenuButton');
         const GAMEOVER_TO_MENU_BUTTON = document.getElementById('gameOverToMenuButton');
 
-        // Menús
+        // Menus
         const MAIN_MENU = document.getElementById('main-menu');
         const MODE_SELECT_MENU = document.getElementById('mode-select-menu'); 
         const DIFFICULTY_SELECT_MENU = document.getElementById('difficulty-select-menu'); 
@@ -501,8 +512,11 @@
         const ABOUT_BUTTON = document.getElementById('mainAboutButton');
         const TOGGLE_MUSIC_BUTTON = document.getElementById('toggleMusicButton');
         const TOGGLE_SOUND_BUTTON = document.getElementById('toggleSoundButton');
+        const TOGGLE_LANGUAGE_BUTTON = document.getElementById('toggleLanguageButton');
         const NEW_RECORD_BADGE = document.getElementById('new-record-badge');
         const LOADING_SCREEN = document.getElementById('loading-screen'); 
+        const LOADING_BAR_FILL = document.getElementById('loading-bar-fill');
+        const LOADING_PERCENT = document.getElementById('loading-percent');
         
         // Configuración
         const CELL_SIZE = 20;
@@ -518,7 +532,146 @@
         let touchStartY = 0;
         const MIN_SWIPE_DISTANCE = 30;
         let floatOffset = 0; 
-        let gameSettings = { music: true, sound: true, vibration: true };
+        let gameSettings = { music: true, sound: true, vibration: true, language: 'en' };
+        try {
+            const savedLang = localStorage.getItem('cosmicSnakeLanguage');
+            if (savedLang === 'es' || savedLang === 'en') gameSettings.language = savedLang;
+        } catch (e) {}
+        // --- IDIOMA (EN/ES) ---
+        const TRANSLATIONS = {
+            en: {
+                loading: "Loading Cosmic Resources...",
+                loadingAlert: "Loading...",
+                play: "🚀 Play",
+                settings: "⚙️ Settings",
+                howToPlay: "❓ How to Play?",
+                about: "ℹ️ About the Game",
+                selectMode: "Select Mode",
+                survival: "☠️ Survival (Soon)",
+                back: "↩️ Back",
+                difficulty: "Difficulty",
+                music: "🎵 Music",
+                sound: "🔊 Sound",
+                language: "🌐 Language",
+                htpTitle: "How to Play?",
+                htpObjective: "<strong>Objective:</strong> Guide the snake through the cosmos. Eat to grow and score points.",
+                htpApple: "<strong>Cosmic Apple:</strong> Gives you points and makes you grow.",
+                htpUfo: "<strong>UFO:</strong> Appears occasionally. Eating it teleports you to a new world! (Changes the scenery).",
+                htpAliens: "<strong>Aliens:</strong> Avoid crashing into them.",
+                htpControls: "<strong>Controls:</strong> Use the arrow keys or swipe on the screen (mobile).",
+                aboutTitle: "About the Game",
+                aboutCreated: "Created by DX Games",
+                aboutVersion: "Version: v1.0.0",
+                aboutFollow: "FOLLOW US!",
+                aboutThanks: "Thanks for playing this cosmic adventure.",
+                levelLabel: "Lvl:",
+                record: "Record",
+                pauseBtn: "⏸️ Pause",
+                resumeBtn: "▶️ Resume",
+                pauseTitle: "PAUSE",
+                pausedText: "Game Paused",
+                mainMenu: "🏠 Main Menu",
+                gameOverTitle: "COSMIC EXPLOSION!",
+                newRecord: "🎉 NEW RECORD! 🎉",
+                finalDiffLabel: "Difficulty:",
+                finalScoreLabel: "Score:",
+                finalLevelLabel: "Level:",
+                restart: "🔄 Restart Mission",
+                diff_Easy: "Easy",
+                diff_Normal: "Normal",
+                diff_Hard: "Hard"
+            },
+            es: {
+                loading: "Cargando Recursos Cósmicos...",
+                loadingAlert: "Cargando...",
+                play: "🚀 Jugar",
+                settings: "⚙️ Ajustes",
+                howToPlay: "❓ ¿Cómo se Juega?",
+                about: "ℹ️ Acerca del Juego",
+                selectMode: "Selecciona Modo",
+                survival: "☠️ Supervivencia (Pronto)",
+                back: "↩️ Volver",
+                difficulty: "Dificultad",
+                music: "🎵 Música",
+                sound: "🔊 Sonido",
+                language: "🌐 Idioma",
+                htpTitle: "¿Cómo se Juega?",
+                htpObjective: "<strong>Objetivo:</strong> Guía a la víborita a través del cosmos. Come para crecer y ganar puntos.",
+                htpApple: "<strong>Manzana Cosmica:</strong> Te da puntos y te hace crecer.",
+                htpUfo: "<strong>OVNI:</strong> Aparece ocasionalmente. ¡Al comerlo te teletransporta a un nuevo mundo! (Cambia el escenario).",
+                htpAliens: "<strong>Aliens:</strong> Evita chocar con ellos.",
+                htpControls: "<strong>Controles:</strong> Usa las flechas del teclado o desliza el dedo en la pantalla (móvil).",
+                aboutTitle: "Acerca del Juego",
+                aboutCreated: "Creado por DX Games",
+                aboutVersion: "Versión: v1.0.0",
+                aboutFollow: "¡SÍGUENOS!",
+                aboutThanks: "Gracias por jugar esta aventura cósmica.",
+                levelLabel: "Nvl:",
+                record: "Récord",
+                pauseBtn: "⏸️ Pausa",
+                resumeBtn: "▶️ Reanudar",
+                pauseTitle: "PAUSA",
+                pausedText: "Juego Detenido",
+                mainMenu: "🏠 Menú Principal",
+                gameOverTitle: "¡EXPLOSIÓN CÓSMICA!",
+                newRecord: "🎉 ¡NUEVO RÉCORD! 🎉",
+                finalDiffLabel: "Dificultad:",
+                finalScoreLabel: "Puntuación:",
+                finalLevelLabel: "Nivel:",
+                restart: "🔄 Reiniciar Misión",
+                diff_Easy: "Fácil",
+                diff_Normal: "Normal",
+                diff_Hard: "Difícil"
+            }
+        };
+        function t(key) {
+            const lang = TRANSLATIONS[gameSettings.language] || TRANSLATIONS.en;
+            return lang[key] !== undefined ? lang[key] : (TRANSLATIONS.en[key] || key);
+        }
+        function applyLanguage() {
+            const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+            const setHtml = (id, val) => { const el = document.getElementById(id); if (el) el.innerHTML = val; };
+            setText('loading-title', t('loading'));
+            setText('mainPlayButton', t('play'));
+            setText('mainSettingsButton', t('settings'));
+            setText('mainHowToPlayButton', t('howToPlay'));
+            setText('mainAboutButton', t('about'));
+            setText('mode-select-title', t('selectMode'));
+            setText('survivalButton', t('survival'));
+            setText('difficulty-title', t('difficulty'));
+            setText('settings-title', t('settings'));
+            setText('toggleMusicButton', t('music') + ': ' + (gameSettings.music ? 'ON' : 'OFF'));
+            setText('toggleSoundButton', t('sound') + ': ' + (gameSettings.sound ? 'ON' : 'OFF'));
+            setText('toggleLanguageButton', t('language') + ': ' + (gameSettings.language === 'en' ? 'English' : 'Español'));
+            setText('how-to-play-title', t('htpTitle'));
+            setHtml('htp-objective', t('htpObjective'));
+            setHtml('htp-apple', t('htpApple'));
+            setHtml('htp-ufo', t('htpUfo'));
+            setHtml('htp-aliens', t('htpAliens'));
+            setHtml('htp-controls', t('htpControls'));
+            setText('about-title', t('aboutTitle'));
+            setText('about-created', t('aboutCreated'));
+            setText('about-version', t('aboutVersion'));
+            setText('about-follow', t('aboutFollow'));
+            setText('about-thanks', t('aboutThanks'));
+            setText('level-label', t('levelLabel'));
+            setText('pauseButton', isPaused ? t('resumeBtn') : t('pauseBtn'));
+            setText('pause-title', t('pauseTitle'));
+            setText('pause-text', t('pausedText'));
+            setText('resumeButton', t('resumeBtn'));
+            setText('game-over-title', t('gameOverTitle'));
+            setText('new-record-badge', t('newRecord'));
+            setText('final-difficulty-label', t('finalDiffLabel'));
+            setText('final-score-label', t('finalScoreLabel'));
+            setText('final-level-label', t('finalLevelLabel'));
+            setText('restartButton', t('restart'));
+            document.querySelectorAll('.back-button').forEach(b => { b.textContent = t('back'); });
+            document.querySelectorAll('.home-button').forEach(b => { b.textContent = t('mainMenu'); });
+            if (typeof FINAL_DIFFICULTY_DISPLAY !== 'undefined' && FINAL_DIFFICULTY_DISPLAY) FINAL_DIFFICULTY_DISPLAY.textContent = t('diff_' + currentDifficulty.name);
+            updateScoreBoard();
+            generateDifficultyButtons();
+        }
+
         
         // --- RÉCORDS ---
         function getRecordKey() { return `cosmicSnakeHighScore_${currentDifficultyName}`; }
@@ -600,6 +753,9 @@
 
         function checkImagesLoaded() {
             loadedImages++;
+            const pct = Math.round((loadedImages / totalImages) * 100);
+            if (LOADING_BAR_FILL) LOADING_BAR_FILL.style.width = pct + '%';
+            if (LOADING_PERCENT) LOADING_PERCENT.textContent = pct + '%';
             if (loadedImages === totalImages) {
                 spritesLoaded = true;
                 if (LOADING_SCREEN) LOADING_SCREEN.style.display = 'none';
@@ -616,11 +772,11 @@
 
         // --- DIFICULTAD ---
         const DIFFICULTIES_MAP = {
-            "Fácil": { name: "Fácil", speedFactor: 1.0, foodToSpeedUp: 9999, foodToLevelUp: 5, initialSpeed: 300, maxObstacleFactor: 0.8, specialFoodFrequency: 5, allowPause: true },
+            "Easy": { name: "Easy", speedFactor: 1.0, foodToSpeedUp: 9999, foodToLevelUp: 5, initialSpeed: 300, maxObstacleFactor: 0.8, specialFoodFrequency: 5, allowPause: true },
             "Normal": { name: "Normal", speedFactor: 0.99, foodToSpeedUp: 10, foodToLevelUp: 5, initialSpeed: 200, maxObstacleFactor: 1.5, specialFoodFrequency: 10, allowPause: true },
-            "Difícil": { name: "Difícil", speedFactor: 0.99, foodToSpeedUp: 3, foodToLevelUp: 5, initialSpeed: 150, maxObstacleFactor: 2.5, specialFoodFrequency: 10, allowPause: true } 
+            "Hard": { name: "Hard", speedFactor: 0.99, foodToSpeedUp: 3, foodToLevelUp: 5, initialSpeed: 150, maxObstacleFactor: 2.5, specialFoodFrequency: 10, allowPause: true } 
         };
-        const DIFFICULTY_ORDER = ["Fácil", "Normal", "Difícil"];
+        const DIFFICULTY_ORDER = ["Easy", "Normal", "Hard"];
         let currentDifficultyName = "Normal";
         let currentDifficulty = DIFFICULTIES_MAP[currentDifficultyName]; 
 
@@ -640,7 +796,7 @@
         }
 
         function startGame() {
-            if (!spritesLoaded) { alert('Cargando...'); return; }
+            if (!spritesLoaded) { alert(t('loadingAlert')); return; }
             if (SFX_EAT) SFX_EAT.load();
             if (SFX_UFO) SFX_UFO.load();
             playMusic();
@@ -656,12 +812,12 @@
                 clearInterval(gameLoopId);
                 pauseMusic(); 
                 if (PAUSE_SCREEN) PAUSE_SCREEN.style.display = 'flex';
-                if (PAUSE_BUTTON) PAUSE_BUTTON.textContent = '▶️';
+                if (PAUSE_BUTTON) PAUSE_BUTTON.textContent = t('resumeBtn');
             } else {
                 gameLoopId = setInterval(gameTick, gameSpeed);
                 playMusic(); 
                 if (PAUSE_SCREEN) PAUSE_SCREEN.style.display = 'none';
-                if (PAUSE_BUTTON) PAUSE_BUTTON.textContent = '⏸️';
+                if (PAUSE_BUTTON) PAUSE_BUTTON.textContent = t('pauseBtn');
             }
         }
 
@@ -723,7 +879,7 @@
         function updateScoreBoard() {
             if (SCORE_DISPLAY) SCORE_DISPLAY.textContent = score;
             if (LEVEL_DISPLAY) LEVEL_DISPLAY.textContent = level;
-            if (RECORD_DISPLAY) RECORD_DISPLAY.textContent = `| Récord: ${highScore}`;
+            if (RECORD_DISPLAY) RECORD_DISPLAY.textContent = `| ${t('record')}: ${highScore}`;
         }
 
         function generateRandomPosition() {
@@ -779,7 +935,7 @@
         
         function generateObstacles() {
             const d = currentDifficulty;
-            if (d.name === "Difícil") {
+            if (d.name === "Hard") {
                 if (score >= 1) regenerateObstacles();
             } else {
                 if (score >= 3 && score % 3 === 0) regenerateObstacles();
@@ -943,7 +1099,7 @@
                 if (GAME_OVER_SCREEN) GAME_OVER_SCREEN.style.display = 'flex';
                 if (FINAL_SCORE_DISPLAY) FINAL_SCORE_DISPLAY.textContent = score;
                 if (FINAL_LEVEL_DISPLAY) FINAL_LEVEL_DISPLAY.textContent = level;
-                if (FINAL_DIFFICULTY_DISPLAY) FINAL_DIFFICULTY_DISPLAY.textContent = currentDifficulty.name;
+                if (FINAL_DIFFICULTY_DISPLAY) FINAL_DIFFICULTY_DISPLAY.textContent = t('diff_' + currentDifficulty.name);
                 return;
             }
             
@@ -1000,7 +1156,7 @@
             DIFFICULTY_ORDER.forEach(diffName => {
                 const button = document.createElement('button');
                 button.className = 'menu-button';
-                button.textContent = diffName;
+                button.textContent = t('diff_' + diffName);
                 button.addEventListener('click', () => {
                     currentDifficultyName = diffName;
                     currentDifficulty = DIFFICULTIES_MAP[diffName];
@@ -1034,14 +1190,20 @@
         function setupSettings() {
             TOGGLE_MUSIC_BUTTON.addEventListener('click', () => {
                 gameSettings.music = !gameSettings.music;
-                TOGGLE_MUSIC_BUTTON.textContent = `🎵 Música: ${gameSettings.music ? 'ON' : 'OFF'}`;
+                TOGGLE_MUSIC_BUTTON.textContent = t('music') + ': ' + (gameSettings.music ? 'ON' : 'OFF');
                 if (gameSettings.music && BACKGROUND_MUSIC.paused) playMusic(); 
                 else if (!gameSettings.music) pauseMusic(); 
             });
 
             TOGGLE_SOUND_BUTTON.addEventListener('click', () => {
                 gameSettings.sound = !gameSettings.sound;
-                TOGGLE_SOUND_BUTTON.textContent = `🔊 Sonido: ${gameSettings.sound ? 'ON' : 'OFF'}`;
+                TOGGLE_SOUND_BUTTON.textContent = t('sound') + ': ' + (gameSettings.sound ? 'ON' : 'OFF');
+            });
+
+            TOGGLE_LANGUAGE_BUTTON.addEventListener('click', () => {
+                gameSettings.language = gameSettings.language === 'en' ? 'es' : 'en';
+                try { localStorage.setItem('cosmicSnakeLanguage', gameSettings.language); } catch (e) {}
+                applyLanguage();
             });
         }
         
@@ -1114,6 +1276,7 @@
             if (bodyStarCtx) bodyStarLoopId = setInterval(bodyStarLoop, 30); 
             setupMenuNavigation();
             setupSettings();
+            applyLanguage();
             highScore = loadRecord();
         }
 
