@@ -199,13 +199,6 @@
             background-color: #000000;
         }
 
-        #starCanvas {
-            position: absolute;
-            top: 0;
-            left: 0;
-            z-index: 0; 
-        }
-        
         #gameCanvas {
             background-color: transparent;
             display: block;
@@ -416,7 +409,6 @@
         </div>
 
         <div id="game-container">
-            <canvas id="starCanvas" width="600" height="600"></canvas>
             <canvas id="gameCanvas" width="600" height="600"></canvas>
             
             <div id="pause-screen">
@@ -472,8 +464,6 @@
         // --- REFERENCIAS ---
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas ? canvas.getContext('2d') : null;
-        const starCanvas = document.getElementById('starCanvas'); 
-        const starCtx = starCanvas ? starCanvas.getContext('2d') : null;
         const bodyStarCanvas = document.getElementById('bodyStarCanvas');
         const bodyStarCtx = bodyStarCanvas ? bodyStarCanvas.getContext('2d') : null;
         
@@ -587,7 +577,6 @@
         const ALIEN_BLUE_IMAGE = new Image(); ALIEN_BLUE_IMAGE.src = 'images/sprites/alien3.png';
         ALIEN_IMAGES.push(ALIEN_GREEN_IMAGE, ALIEN_RED_IMAGE, ALIEN_BLUE_IMAGE);
         
-        const STATIC_MOON_BG = new Image(); STATIC_MOON_BG.src = 'images/sprites/moon-surface-with-earth.png'; 
         
         const BASE_IMAGES = [];
         const BASE_ALIEN = new Image(); BASE_ALIEN.src = 'images/sprites/base_alien.png';
@@ -603,7 +592,6 @@
             SNAKE_HEAD_IMAGE, SNAKE_BODY_IMAGE, SNAKE_TAIL_IMAGE, SNAKE_CURVE_IMAGE, 
             FOOD_IMAGE, SPECIAL_FOOD_IMAGE, 
             ALIEN_GREEN_IMAGE, ALIEN_RED_IMAGE, ALIEN_BLUE_IMAGE, 
-            STATIC_MOON_BG,
             BASE_ALIEN, BASE_LUNA, BASE_MARTE, BASE_VOLCANICA, BASE_ESPACIAL, BASE_TIERRA 
         ];
         const totalImages = ALL_IMAGES.length;
@@ -614,7 +602,6 @@
             loadedImages++;
             if (loadedImages === totalImages) {
                 spritesLoaded = true;
-                drawStaticBackground(); 
                 if (LOADING_SCREEN) LOADING_SCREEN.style.display = 'none';
                 resizeGame(); 
                 showMenu(MAIN_MENU); 
@@ -678,10 +665,6 @@
             }
         }
 
-        function drawStaticBackground() {
-            if (!starCtx || !starCanvas) return;
-            starCtx.drawImage(STATIC_MOON_BG, 0, 0, starCanvas.width, starCanvas.height);
-        }
 
         // --- CAMBIO DE ESCENARIO CORREGIDO ---
         function changeBaseRandomly() {
@@ -937,7 +920,6 @@
             updateScoreBoard();
             if (gameLoopId) clearInterval(gameLoopId);
             gameLoopId = setInterval(gameTick, gameSpeed);
-            drawStaticBackground();
             if (GAME_OVER_SCREEN) GAME_OVER_SCREEN.style.display = 'none';
             if (PAUSE_BUTTON) PAUSE_BUTTON.textContent = '⏸️';
         }
