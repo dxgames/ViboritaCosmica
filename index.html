@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>🐍VIBORITA COSMICA🚀</title>
     
-    <link rel="apple-touch-icon" href="https://i.postimg.cc/KzstkfHp/icono.jpg">
-    <link rel="icon" href="https://i.postimg.cc/KzstkfHp/icono.jpg">
+    <link rel="apple-touch-icon" href="images/ui/icono.jpg">
+    <link rel="icon" href="images/ui/icono.jpg">
 
     <meta property="og:title" content="🐍 VIBORITA CÓSMICA 🚀">
     <meta property="og:description" content="¿Crees que puedes sobrevivir al vacío del espacio? Guía a la viborita en esta odisea retro, devora manzanas cósmicas y salta entre mundos antes de que un alien decida que eres su cena.">
-    <meta property="og:image" content="https://i.postimg.cc/QCnbPdg6/Previsualizacion.jpg">
+    <meta property="og:image" content="images/ui/portada.jpg">
     <meta property="og:url" content="https://dxgames.com"> <meta name="twitter:card" content="summary_large_image">
 
     <style>
@@ -334,7 +334,7 @@
         <h1>🐍VIBORITA COSMICA🚀</h1>
 
         <audio id="backgroundMusic" loop>
-            <source src="https://archive.org/download/eric-skiff-underclocked-no-copyright-8-bit-music-background_202512/Eric%20Skiff%20-%20Underclocked%20%20NO%20COPYRIGHT%208-bit%20Music%20%20Background.mp3" type="audio/mp3">
+            <source src="audio/music/underclocked.mp3" type="audio/mp3">
             Tu navegador no soporta el elemento de audio.
         </audio>
 
@@ -360,8 +360,8 @@
 
         <div id="settings-menu">
             <h2>Ajustes</h2>
+            <button id="toggleMusicButton" class="menu-button">🎵 Música: ON</button>
             <button id="toggleSoundButton" class="menu-button">🔊 Sonido: ON</button>
-            <button id="toggleVibrationButton" class="menu-button">📳 Vibración: ON</button>
             <button class="menu-button back-button" data-target="main-menu">↩️ Volver</button>
         </div>
 
@@ -383,17 +383,17 @@
             <h2>Acerca del Juego</h2>
             <div class="menu-content" style="text-align: center;">
                 <p><strong>Creado por DX Games</strong></p>
-                <p>Versión: v1.2</p>
+                <p>Versión: v1.0.0</p>
                 
                 <h3 style="margin-top: 20px; color: #7fffd4;">¡SÍGUENOS!</h3>
                 
                 <div class="social-container">
-                    <a href="https://www.facebook.com/profile.php?id=61584974510654" target="_blank" class="social-icon-link" title="Facebook">
-                        <img src="https://i.postimg.cc/4xVBSV05/Facebook_Logo_(2019).png" alt="Facebook">
+                    <a href="https://www.facebook.com/profile.php?id=61584974510654" target="_blank" class="social-icon-link" title="Facebook" style="background:#1877F2;">
+                        <img src="images/ui/facebook.png" alt="Facebook">
                     </a>
                     
-                    <a href="https://www.tiktok.com/@dxgamesofficial?_r=1&_t=ZS-923fS5rjZZv" target="_blank" class="social-icon-link" title="TikTok">
-                        <img src="https://i.postimg.cc/XYtXpyNz/images_(11).jpg" alt="TikTok">
+                    <a href="https://www.tiktok.com/@dxgamesofficial?_r=1&_t=ZS-923fS5rjZZv" target="_blank" class="social-icon-link" title="TikTok" style="background:#000000;">
+                        <img src="images/ui/tiktok.png" alt="TikTok">
                     </a>
                 </div>
                 
@@ -423,6 +423,7 @@
             
             <div id="game-over-screen">
                 <h2>¡EXPLOSIÓN CÓSMICA!</h2>
+                <p id="new-record-badge" style="display:none; color:#f1c40f; font-weight:bold; text-shadow: 0 0 10px #f1c40f;">🎉 ¡NUEVO RÉCORD! 🎉</p>
                 <p>Dificultad: <span id="final-difficulty" style="color: #00ffff;"></span></p>
                 <p>Puntuación: <span id="final-score" style="color: #f1c40f; font-size: 1.5em;">0</span></p>
                 <p>Nivel: <span id="final-level">1</span></p>
@@ -503,8 +504,9 @@
         const SETTINGS_BUTTON = document.getElementById('mainSettingsButton');
         const HOW_TO_PLAY_BUTTON = document.getElementById('mainHowToPlayButton');
         const ABOUT_BUTTON = document.getElementById('mainAboutButton');
+        const TOGGLE_MUSIC_BUTTON = document.getElementById('toggleMusicButton');
         const TOGGLE_SOUND_BUTTON = document.getElementById('toggleSoundButton');
-        const TOGGLE_VIBRATION_BUTTON = document.getElementById('toggleVibrationButton');
+        const NEW_RECORD_BADGE = document.getElementById('new-record-badge');
         const LOADING_SCREEN = document.getElementById('loading-screen'); 
         
         // Configuración
@@ -521,7 +523,7 @@
         let touchStartY = 0;
         const MIN_SWIPE_DISTANCE = 30;
         let floatOffset = 0; 
-        let gameSettings = { sound: true, vibration: true };
+        let gameSettings = { music: true, sound: true, vibration: true };
         
         // --- RÉCORDS ---
         function getRecordKey() { return `cosmicSnakeHighScore_${currentDifficultyName}`; }
@@ -543,10 +545,18 @@
             if (gameSettings.vibration && navigator.vibrate) navigator.vibrate(pattern);
         }
         
-        function playSound(type) { /* Placeholder SFX */ }
+        let SFX_EAT = null, SFX_UFO = null;
+        try { SFX_EAT = new Audio('audio/effects/comer.mp3'); SFX_UFO = new Audio('audio/effects/ovni.mp3'); } catch (e) {}
+        function playSound(type) {
+            if (!gameSettings.sound) return;
+            const sfx = type === 'ufo' ? SFX_UFO : SFX_EAT;
+            if (!sfx) return;
+            sfx.currentTime = 0;
+            sfx.play().catch(() => {});
+        }
         
         function playMusic() {
-            if (gameSettings.sound && BACKGROUND_MUSIC) {
+            if (gameSettings.music && BACKGROUND_MUSIC) {
                 BACKGROUND_MUSIC.volume = 0.5; 
                 BACKGROUND_MUSIC.play().catch(e => console.log("Music play failed:", e)); 
             }
@@ -554,28 +564,28 @@
         function pauseMusic() { if (BACKGROUND_MUSIC) BACKGROUND_MUSIC.pause(); }
         
         // --- SPRITES ---
-        const SNAKE_HEAD_IMAGE = new Image(); SNAKE_HEAD_IMAGE.src = 'https://i.postimg.cc/HLj35t9Z/V%C3%ADborita_cabeza.png';
-        const SNAKE_BODY_IMAGE = new Image(); SNAKE_BODY_IMAGE.src = 'https://i.postimg.cc/Bn0fP4n8/copilot-image-1765350583859.png';
-        const SNAKE_TAIL_IMAGE = new Image(); SNAKE_TAIL_IMAGE.src = 'https://i.postimg.cc/dV54Lfrx/V%C3%ADborita_colita.png';
-        const SNAKE_CURVE_IMAGE = new Image(); SNAKE_CURVE_IMAGE.src = 'https://i.postimg.cc/DwvxfhJK/Viborita_girar.png'; 
-        const FOOD_IMAGE = new Image(); FOOD_IMAGE.src = 'https://i.postimg.cc/zf3pWkkq/Bolita_manzanacosmica.png';
-        const SPECIAL_FOOD_IMAGE = new Image(); SPECIAL_FOOD_IMAGE.src = 'https://i.postimg.cc/3w61ZDL8/Bolita_ovni.png';
+        const SNAKE_HEAD_IMAGE = new Image(); SNAKE_HEAD_IMAGE.src = 'images/sprites/viborita_cabeza.png';
+        const SNAKE_BODY_IMAGE = new Image(); SNAKE_BODY_IMAGE.src = 'images/sprites/viborita_cuerpo.png';
+        const SNAKE_TAIL_IMAGE = new Image(); SNAKE_TAIL_IMAGE.src = 'images/sprites/viborita_colita.png';
+        const SNAKE_CURVE_IMAGE = new Image(); SNAKE_CURVE_IMAGE.src = 'images/sprites/viborita_girar.png'; 
+        const FOOD_IMAGE = new Image(); FOOD_IMAGE.src = 'images/sprites/bolita_manzanacosmica.png';
+        const SPECIAL_FOOD_IMAGE = new Image(); SPECIAL_FOOD_IMAGE.src = 'images/sprites/bolita_ovni.png';
         
         const ALIEN_IMAGES = [];
-        const ALIEN_GREEN_IMAGE = new Image(); ALIEN_GREEN_IMAGE.src = 'https://i.postimg.cc/BvypC1hx/Alien1.png';
-        const ALIEN_RED_IMAGE = new Image(); ALIEN_RED_IMAGE.src = 'https://i.postimg.cc/yN5jTSfd/Alien2.png';
-        const ALIEN_BLUE_IMAGE = new Image(); ALIEN_BLUE_IMAGE.src = 'https://i.postimg.cc/jj9chJ8Q/Alien3.png';
+        const ALIEN_GREEN_IMAGE = new Image(); ALIEN_GREEN_IMAGE.src = 'images/sprites/alien1.png';
+        const ALIEN_RED_IMAGE = new Image(); ALIEN_RED_IMAGE.src = 'images/sprites/alien2.png';
+        const ALIEN_BLUE_IMAGE = new Image(); ALIEN_BLUE_IMAGE.src = 'images/sprites/alien3.png';
         ALIEN_IMAGES.push(ALIEN_GREEN_IMAGE, ALIEN_RED_IMAGE, ALIEN_BLUE_IMAGE);
         
-        const STATIC_MOON_BG = new Image(); STATIC_MOON_BG.src = 'https://i.postimg.cc/PryxZTF5/moon-surface-with-earth.png'; 
+        const STATIC_MOON_BG = new Image(); STATIC_MOON_BG.src = 'images/sprites/moon-surface-with-earth.png'; 
         
         const BASE_IMAGES = [];
-        const BASE_ALIEN = new Image(); BASE_ALIEN.src = 'https://i.postimg.cc/xC48PWNR/Base-alien.png';
-        const BASE_LUNA = new Image(); BASE_LUNA.src = 'https://i.postimg.cc/x8VPwVVQ/Base_luna.png';
-        const BASE_MARTE = new Image(); BASE_MARTE.src = 'https://i.postimg.cc/bJtTVNMm/Base_marte.png';
-        const BASE_VOLCANICA = new Image(); BASE_VOLCANICA.src = 'https://i.postimg.cc/KctfnjtL/Base_volcanica.png';
-        const BASE_ESPACIAL = new Image(); BASE_ESPACIAL.src = 'https://i.postimg.cc/3NQZsQQy/Base_espacial.png';
-        const BASE_TIERRA = new Image(); BASE_TIERRA.src = 'https://i.postimg.cc/QCgqsYj0/Base_terrestre.png';
+        const BASE_ALIEN = new Image(); BASE_ALIEN.src = 'images/sprites/base_alien.png';
+        const BASE_LUNA = new Image(); BASE_LUNA.src = 'images/sprites/base_luna.png';
+        const BASE_MARTE = new Image(); BASE_MARTE.src = 'images/sprites/base_marte.png';
+        const BASE_VOLCANICA = new Image(); BASE_VOLCANICA.src = 'images/sprites/base_volcanica.png';
+        const BASE_ESPACIAL = new Image(); BASE_ESPACIAL.src = 'images/sprites/base_espacial.png';
+        const BASE_TIERRA = new Image(); BASE_TIERRA.src = 'images/sprites/base_terrestre.png';
         BASE_IMAGES.push(BASE_ALIEN, BASE_LUNA, BASE_MARTE, BASE_VOLCANICA, BASE_ESPACIAL, BASE_TIERRA);
         let currentBaseImage = BASE_IMAGES[0];
         
@@ -635,7 +645,7 @@
         function startGame() {
             if (!spritesLoaded) { alert('Cargando...'); return; }
             playMusic();
-            if (!gameSettings.sound) pauseMusic();
+            if (!gameSettings.music) pauseMusic();
             showMenu(GAME_CONTAINER);
             initGame();
         }
@@ -851,11 +861,19 @@
                     const current = segment;
                     const prev = snake[index - 1];
                     const next = snake[index + 1];
-
-                    if ((prev.x < current.x && next.y > current.y) || (prev.y < current.y && next.x > current.x)) rotation = 0;
-                    else if ((prev.x < current.x && next.y < current.y) || (prev.y > current.y && next.x > current.x)) rotation = -Math.PI / 2;
-                    else if ((prev.x > current.x && next.y > current.y) || (prev.y < current.y && next.x < current.x)) rotation = Math.PI;
-                    else if ((prev.x > current.x && next.y < current.y) || (prev.y > current.y && next.x < current.x)) rotation = Math.PI / 2;
+                    // Direccion desde el segmento curvo hacia cada vecino
+                    const dirTo = (a, b) => {
+                        if (b.x < a.x) return 'L';
+                        if (b.x > a.x) return 'R';
+                        if (b.y < a.y) return 'U';
+                        return 'D';
+                    };
+                    const key = [dirTo(current, prev), dirTo(current, next)].sort().join('');
+                    // El sprite base une Izquierda + Abajo (esquina inferior izquierda)
+                    if (key === 'DL') rotation = 0;                 // Izq + Abajo
+                    else if (key === 'LU') rotation = Math.PI / 2;   // Izq + Arriba
+                    else if (key === 'RU') rotation = Math.PI;       // Arriba + Der
+                    else if (key === 'DR') rotation = -Math.PI / 2;  // Abajo + Der
 
                 } else {
                     imageToDraw = SNAKE_BODY_IMAGE;
@@ -925,8 +943,9 @@
                 clearInterval(gameLoopId);
                 pauseMusic(); 
                 triggerVibration([200, 100, 200]);
-                saveRecord(score);
+                const isNewRecord = saveRecord(score);
                 highScore = loadRecord();
+                if (NEW_RECORD_BADGE) NEW_RECORD_BADGE.style.display = isNewRecord ? 'block' : 'none';
                 if (GAME_OVER_SCREEN) GAME_OVER_SCREEN.style.display = 'flex';
                 if (FINAL_SCORE_DISPLAY) FINAL_SCORE_DISPLAY.textContent = score;
                 if (FINAL_LEVEL_DISPLAY) FINAL_LEVEL_DISPLAY.textContent = level;
@@ -938,7 +957,7 @@
 
             if (head.x === food.x && head.y === food.y) {
                 score++; 
-                playSound('eat'); 
+                playSound(wasSpecial ? 'ufo' : 'eat'); 
                 triggerVibration(50);
 
                 if (wasSpecial) { 
@@ -1019,17 +1038,16 @@
         }
 
         function setupSettings() {
+            TOGGLE_MUSIC_BUTTON.addEventListener('click', () => {
+                gameSettings.music = !gameSettings.music;
+                TOGGLE_MUSIC_BUTTON.textContent = `🎵 Música: ${gameSettings.music ? 'ON' : 'OFF'}`;
+                if (gameSettings.music && BACKGROUND_MUSIC.paused) playMusic(); 
+                else if (!gameSettings.music) pauseMusic(); 
+            });
+
             TOGGLE_SOUND_BUTTON.addEventListener('click', () => {
                 gameSettings.sound = !gameSettings.sound;
                 TOGGLE_SOUND_BUTTON.textContent = `🔊 Sonido: ${gameSettings.sound ? 'ON' : 'OFF'}`;
-                if (gameSettings.sound && BACKGROUND_MUSIC.paused) playMusic(); 
-                else if (!gameSettings.sound) pauseMusic(); 
-            });
-
-            TOGGLE_VIBRATION_BUTTON.addEventListener('click', () => {
-                gameSettings.vibration = !gameSettings.vibration;
-                TOGGLE_VIBRATION_BUTTON.textContent = `📳 Vibración: ${gameSettings.vibration ? 'ON' : 'OFF'}`;
-                if (gameSettings.vibration) triggerVibration(50);
             });
         }
         
@@ -1061,6 +1079,12 @@
             });
         }
         
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden && !gameOver && !isPaused && GAME_CONTAINER && GAME_CONTAINER.style.display === 'flex') {
+                togglePause();
+            }
+        });
+
         document.addEventListener('keydown', e => {
             if (GAME_CONTAINER && GAME_CONTAINER.style.display === 'flex') { 
                 if (!isPaused) {
